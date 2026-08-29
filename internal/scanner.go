@@ -59,6 +59,10 @@ func (a App) Scan(ctx context.Context) (map[string]Container, error) {
 		cnt := Container{
 			Name:         strings.TrimPrefix(v.Names[0], "/"),
 			IsOk:         true,
+			DisplayName:  v.Labels["pedalka.display-name"],
+			IconURL:      v.Labels["pedalka.icon-url"],
+			RawURL:       v.Labels["pedalka.raw-url"],
+			Ignore:       strings.Split(v.Labels["pedalka.ignore"], ","),
 			TraefikHosts: extractTraefikHosts(v.Labels),
 		}
 
