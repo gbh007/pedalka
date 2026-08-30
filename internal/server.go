@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 
+	_ "embed"
+
 	"github.com/labstack/echo/v5"
 )
 
@@ -46,6 +48,10 @@ func (a *App) Run(ctx context.Context) error {
 		}
 
 		return c.HTML(http.StatusOK, buff.String())
+	})
+
+	e.GET("/logo.svg", func(c *echo.Context) error {
+		return c.Blob(http.StatusOK, "image/svg+xml", logoData)
 	})
 
 	e.GET("/api/v1/containers", func(c *echo.Context) error {
@@ -89,11 +95,14 @@ func (a *App) Run(ctx context.Context) error {
 	}.Start(ctx, e)
 }
 
-var tmpl = template.Must(template.New("").Parse(`<!DOCTYPE html>
+//go:embed logo.svg
+var logoData []byte
 
+var tmpl = template.Must(template.New("").Parse(`<!DOCTYPE html>
 <head>
     <meta charset='utf-8'>
     <title>Pedalka main page</title>
+	<link rel="icon" href="/logo.svg">
     <style>
         body {
 
@@ -137,9 +146,9 @@ var tmpl = template.Must(template.New("").Parse(`<!DOCTYPE html>
 {{ range .containers }}
     <div>
 		{{ if .RawURL }}
-        <a href="{{ .RawURL }}" target="_blank">
+        <a href="{{ .RawURL }}">
 		{{ else }}
-        <a href="{{ $.scheme }}://{{index .TraefikHosts 0 }}" target="_blank">
+        <a href="{{ $.scheme }}://{{index .TraefikHosts 0 }}">
 		{{ end }}
 			{{ if .IconURL }}
             <img src="{{ .IconURL }}">
